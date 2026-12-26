@@ -4,17 +4,18 @@
 // If a question or option changes in the Google Form, change it here too:
 // Google silently drops a submission whose options don't match.
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScqGQQNbB5Rkv0N7ngOa4rutdJPMOLnoxb7qHhuca5wXfkFIw/formResponse';
+const BALL = new URL('ball.svg', document.currentScript.src).href;
 const lang = document.documentElement.lang === 'tr' ? 'tr' : 'en';
 
 const UI = {
   en: { next: 'Next', back: 'Back', skip: 'Skip', other: 'Other', otherLabel: 'Your answer', send: 'Send answers', sending: 'Sending…',
     needText: 'Please type an answer.', badEmail: 'That email address doesn’t look right. Check it, or leave it empty.',
     failed: 'Your answers weren’t sent. Check your connection and try again.',
-    thanks: 'Thank you for taking part!', done: 'Your answers have been sent. You can close this page.' },
+    goal: 'GOAL!', thanks: 'Thank you for taking part!', done: 'Your answers have been sent. You can close this page.' },
   tr: { next: 'İleri', back: 'Geri', skip: 'Geç', other: 'Diğer', otherLabel: 'Cevabınız', send: 'Cevapları gönder', sending: 'Gönderiliyor…',
     needText: 'Lütfen bir cevap yazın.', badEmail: 'E-posta adresi doğru görünmüyor. Kontrol edin ya da boş bırakın.',
     failed: 'Cevaplarınız gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.',
-    thanks: 'Katıldığınız için teşekkürler!', done: 'Cevaplarınız gönderildi. Bu sayfayı kapatabilirsiniz.' },
+    goal: 'GOL!', thanks: 'Katıldığınız için teşekkürler!', done: 'Cevaplarınız gönderildi. Bu sayfayı kapatabilirsiniz.' },
 }[lang];
 
 // options: [value sent to the form, Turkish label]
@@ -78,17 +79,34 @@ const $ = (tag, props = {}, ...kids) => {
   el.append(...kids);
   return el;
 };
-const main = document.querySelector('main');
+const card = document.getElementById('card');
+const intro = document.getElementById('intro');
+const ball = document.querySelector('.ball');
 const backBtn = document.getElementById('back');
-const intro = [...main.children];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 backBtn.textContent = UI.back;
-backBtn.onclick = () => { at--; render(true); };
+backBtn.onclick = () => { at--; render('prev'); };
 
 function save(id, answer) {
   if (answer) answers[id] = answer; else delete answers[id];
   at++;
-  render(true);
+  render('next');
 }
+
+// Restart a CSS animation by swapping its class.
+function play(el, name) {
+  el.classList.remove('drop', 'kick', 'next', 'prev');
+  void el.offsetWidth;
+  el.classList.add(name);
+}
+
+// Move the ball (and the pitch behind it) to a point between 0 and 1.
+function moveBall(p) {
+  document.documentElement.style.setProperty('--p', p);
+  const distance = p * (ball.parentNode.clientWidth - ball.clientWidth);
+  ball.firstElementChild.style.rotate = distance / (Math.PI * ball.clientWidth) * 360 + 'deg';
+}
+
 
 function textForm(id, { label, button, check, value = '', type = 'text', placeholder = '' }) {
   const input = $('input', { type, value, placeholder, maxLength: 150, autocomplete: id === 'country' ? 'country-name' : type === 'email' ? 'email' : 'off' });
@@ -117,17 +135,61 @@ async function send(button, error) {
     error.textContent = UI.failed;
     return;
   }
-  document.querySelector('.track i').style.left = '100%';
   backBtn.hidden = true;
   document.querySelector('.lang').hidden = true;
-  const title = $('h1', { textContent: UI.thanks, tabIndex: -1 });
-  main.replaceChildren(title, $('p', { className: 'hint', textContent: UI.done }));
-  title.focus();
+  intro.hidden = true;
+  moveBall(1);
+  celebrate();
 }
 
-function render(focus) {
+// The net: a grid pushed outwards around the point where the ball lands.
+const HIT = { x: 232, y: 62 };
+function mesh(push) {
+  const point = (x, y) => {
+    const k = push * Math.exp(-((x - HIT.x) ** 2 + (y - HIT.y) ** 2) / 1800);
+    return `${(x + (x - HIT.x) * k * .03).toFixed(1)} ${(y - k).toFixed(1)}`;
+  };
+  let d = '';
+  for (let x = 40; x <= 280; x += 16) for (let y = 28; y <= 172; y += 8) d += (y === 28 ? 'M' : 'L') + point(x, y);
+  for (let y = 28; y <= 172; y += 16) for (let x = 40; x <= 280; x += 8) d += (x === 40 ? 'M' : 'L') + point(x, y);
+  return d;
+}
+
+function celebrate() {
+  const title = $('h1', { textContent: UI.thanks, tabIndex: -1 });
+  title.style.fontSize = '2.6rem';
+  card.innerHTML = `<svg class="scene" viewBox="0 0 320 200" aria-hidden="true">
+    <path class="mesh" d="${mesh(calm ? 6 : 0)}"/><path class="frame" d="M36 176V24H284V176"/><path d="M0 176H320" stroke="#fff" stroke-width="3"/>
+    <g class="shot" style="transform-origin:${HIT.x}px ${HIT.y}px"><image href="${BALL}" x="${HIT.x - 19}" y="${HIT.y - 19}" width="38" height="38"/></g>
+    <text class="shout" x="150" y="140">${UI.goal}</text></svg>`;
+  card.append(title, $('p', { className: 'hint', textContent: UI.done }));
+  scrollTo(0, 0);
+  title.focus({ preventScroll: true });
+  if (calm) return;
+
+  const net = card.querySelector('.mesh'), start = performance.now() + 560;
+  requestAnimationFrame(function ripple(now) {
+    const t = Math.max(0, (now - start) / 1000);
+    if (t) net.setAttribute('d', mesh(6 + 22 * Math.exp(-3.5 * t) * Math.cos(15 * t)));
+    if (t < 1.6) requestAnimationFrame(ripple);
+  });
+  for (let i = 0; i < 44; i++) {
+    const paper = $('i', { className: 'paper' });
+    paper.style.left = Math.random() * 100 + '%';
+    paper.style.background = ['#ffd84a', '#fff', '#e5342b', '#2f6fe0'][i % 4];
+    document.body.append(paper);
+    const drift = Math.random() * 120 - 60, turn = Math.random() * 1400 - 700;
+    paper.animate(
+      [{ transform: 'none' }, { transform: `translate(${drift}px, 110vh) rotate3d(1, .6, .4, ${turn}deg)` }],
+      { duration: 2200 + Math.random() * 1800, delay: 600 + Math.random() * 700, easing: 'cubic-bezier(.3,.2,.7,1)', fill: 'backwards' },
+    ).onfinish = () => paper.remove();
+  }
+}
+
+function render(move) {
   const ids = path(), id = ids[at], q = Q[id], saved = answers[id];
-  const title = $('h2', { textContent: q[lang], tabIndex: -1 });
+  // word joiners keep "10-minute" on one line
+  const title = $('h2', { textContent: q[lang].replace('-', '\u2060-\u2060'), tabIndex: -1 });
   const parts = [title];
   if (q.hint) parts.push($('p', { className: 'hint', textContent: HINT }));
 
@@ -145,7 +207,9 @@ function render(focus) {
     form.done = text => save(id, { value: text });
     parts.push(form);
   } else {
+    let picked = false;
     const list = $('div', { className: 'options' });
+    const press = b => list.querySelectorAll('.option').forEach(o => o.setAttribute('aria-pressed', o === b));
     const option = (label, pressed, onclick) => {
       const b = $('button', { type: 'button', className: 'option', textContent: label, onclick });
       b.setAttribute('aria-pressed', pressed);
@@ -154,7 +218,10 @@ function render(focus) {
     };
     for (const [value, tr] of q.options)
       option(lang === 'tr' && tr || value, saved?.value === value && !saved.other, e => {
-        if (e.detail < 2) save(id, { value }); // a double click must not answer the next question too
+        if (picked || e.detail > 1) return; // a double click must not answer the next question too
+        picked = true;
+        press(e.currentTarget);
+        setTimeout(() => save(id, { value }), calm ? 0 : 320); // let the ball roll in
       });
     parts.push(list);
     if (q.other) {
@@ -162,7 +229,8 @@ function render(focus) {
       form.done = text => save(id, { value: text, other: true });
       form.hidden = !saved?.other;
       const b = option(UI.other, !!saved?.other, () => {
-        list.querySelectorAll('.option').forEach(o => o.setAttribute('aria-pressed', o === b));
+        if (picked) return;
+        press(b);
         form.hidden = false;
         form.querySelector('input').focus();
       });
@@ -171,9 +239,15 @@ function render(focus) {
     if (q.optional) parts.push($('button', { type: 'button', className: 'text', textContent: UI.skip, onclick: () => save(id) }));
   }
 
-  main.replaceChildren(...(at === 0 ? intro : []), ...parts);
+  card.replaceChildren(...parts);
+  intro.hidden = at > 0;
   backBtn.hidden = at === 0;
-  document.querySelector('.track i').style.left = (at / ids.length * 100) + '%';
-  if (focus) { scrollTo(0, 0); title.focus(); }
+  moveBall(at / ids.length);
+  play(ball, move ? 'kick' : 'drop');
+  if (move) {
+    play(card, move);
+    scrollTo(0, 0);
+    title.focus({ preventScroll: true });
+  }
 }
-render(false);
+render();

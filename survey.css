@@ -5,39 +5,75 @@
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20CF}
 @font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20CF}
 
-:root{--pitch:#0b4a32;--pitch-dark:#083a27;--line:#ffffff2e;--chalk:#fff;--soft:#cfe3d8;--ball:#ffd84a;--error:#ffc2b3}
+:root{--grass:#17683a;--ink:#10231a;--soft:#43584c;--tint:#edf4ee;--edge:#b9cdbf;--green:#0f5a30;--yellow:#ffd84a;--error:#b3261e;--p:0}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{background:var(--pitch);color:var(--chalk);font:400 1.125rem/1.5 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;position:relative;overflow-x:hidden}
-/* halfway line and centre circle, drawn off the right edge */
-body::before{content:"";position:fixed;z-index:-1;width:34rem;height:34rem;right:-20rem;bottom:-9rem;border:3px solid var(--line);border-radius:50%}
-header,main,footer{width:100%;max-width:38rem;margin:0 auto;padding:0 1.25rem}
-header{padding-top:1.25rem}
-.bar{display:flex;justify-content:space-between;align-items:center;min-height:2.75rem}
-.lang{color:var(--soft);padding:.6rem 0;margin-left:auto}
-.track{height:3px;background:var(--line);position:relative;margin:.75rem .5rem 0}
-.track i{position:absolute;top:50%;left:0;width:1rem;height:1rem;margin:-.5rem;border-radius:50%;background:var(--ball);transition:left .35s ease-out}
-main{flex:1;padding-top:2rem;padding-bottom:2.5rem}
-h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
-h1{font-size:2.75rem}
-h2{font-size:2.1rem}
-h2:focus,h1:focus{outline:none}
-.intro{margin:.75rem 0 2.25rem;color:var(--soft)}
-.hint{margin:.75rem 0 0;color:var(--soft)}
-.options{display:grid;gap:.6rem;margin-top:1.5rem}
+html{background:var(--grass);color:#fff;font:400 1.1875rem/1.5 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;overflow-x:hidden}
+header,main{width:100%;max-width:40rem;margin:0 auto;padding:0 .75rem}
+
+/* The camera follows the ball: --p goes from 0 (own goal line) to 1 (their goal) */
+.pitch{position:fixed;z-index:-1;top:50%;left:0;width:max(155vh,170vw);aspect-ratio:1050/680;background:url(pitch.svg) center/cover;transform:translate(calc(var(--p)*(100vw - 100%)),-50%);transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+
+.bar{display:flex;justify-content:space-between;align-items:center;min-height:3.25rem;padding:0 .5rem}
+.lang{color:#fff;padding:.6rem 0;margin-left:auto}
+.track{position:relative;height:44px;margin:0 .5rem;border-bottom:3px solid #fff}
+.goal{position:absolute;right:0;bottom:-1px;width:34px;height:44px;fill:none;stroke:#fff;stroke-width:3.5;stroke-linejoin:round}
+.goal .net{stroke-width:1;stroke-opacity:.75}
+.ball{position:absolute;bottom:0;left:calc(var(--p)*(100% - 34px));width:34px;height:34px;transition:left .7s cubic-bezier(.3,.7,.2,1)}
+.ball img{display:block;transition:rotate .7s cubic-bezier(.3,.7,.2,1)}
+.ball.drop{animation:drop .9s both}
+.ball.kick{animation:kick .7s}
+@keyframes drop{0%{transform:translateY(-130px);animation-timing-function:ease-in}45%{transform:none;animation-timing-function:ease-out}65%{transform:translateY(-34px);animation-timing-function:ease-in}82%{transform:none;animation-timing-function:ease-out}91%{transform:translateY(-9px);animation-timing-function:ease-in}100%{transform:none}}
+@keyframes kick{0%{transform:none;animation-timing-function:ease-out}35%{transform:translateY(-20px);animation-timing-function:ease-in}70%{transform:none;animation-timing-function:ease-out}84%{transform:translateY(-5px);animation-timing-function:ease-in}100%{transform:none}}
+
+main{padding-top:1.25rem;padding-bottom:2.5rem}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.9rem,13vw,4rem);line-height:1}
+h2{font-size:2.15rem}
+h1:focus,h2:focus{outline:none}
+#intro{padding:1.5rem 1.1rem;background:var(--green);border-radius:1rem 1rem 0 0}
+#intro:not([hidden])+#card{border-radius:0 0 1rem 1rem}
+.intro{margin:.75rem 0 0}
+#card{background:#fff;color:var(--ink);border-radius:1rem;padding:1.5rem 1.1rem;box-shadow:0 .5rem 1.75rem #04200f59}
+#card.next{animation:next .4s cubic-bezier(.2,.8,.2,1)}
+#card.prev{animation:prev .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes next{from{transform:translateX(3.5rem);opacity:0}}
+@keyframes prev{from{transform:translateX(-3.5rem);opacity:0}}
+.hint{margin:.6rem 0 0;color:var(--soft)}
+.options{display:grid;gap:.6rem;margin-top:1.25rem}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer}
-.option{min-height:3.25rem;padding:.7rem 1.1rem;text-align:left;font-weight:600;background:var(--pitch-dark);border:2px solid var(--line);border-radius:.6rem}
-@media (hover:hover){.option:hover{border-color:var(--chalk)}}
-.option[aria-pressed=true]{background:var(--chalk);border-color:var(--chalk);color:var(--pitch-dark)}
-form{margin-top:1.5rem;display:grid;gap:.9rem}
-.options+form{margin-top:.9rem}
-input{width:100%;min-height:3.25rem;padding:.7rem 1.1rem;background:var(--chalk);color:#10231a;border:2px solid var(--chalk);border-radius:.6rem}
+button{cursor:pointer;touch-action:manipulation}
+.option{position:relative;overflow:hidden;min-height:3.6rem;padding:.75rem 3.5rem .75rem 1.1rem;text-align:left;line-height:1.3;font-weight:600;background:var(--tint);border:2px solid var(--edge);border-radius:.7rem;transition:background-color .15s,color .15s,border-color .15s}
+@media (hover:hover){.option:hover{border-color:var(--green)}}
+.option[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+/* a ball rolls in from the right on the chosen answer */
+.option::after{content:"";position:absolute;right:.9rem;top:50%;width:1.75rem;height:1.75rem;margin-top:-.875rem;background:url(ball.svg) center/contain;transform:translateX(3.5rem) rotate(260deg);transition:transform .3s cubic-bezier(.2,.8,.3,1)}
+.option[aria-pressed=true]::after{transform:none}
+form{margin-top:1.25rem;display:grid;gap:.9rem}
+.options+form{margin-top:.75rem}
+input{width:100%;min-height:3.6rem;padding:.75rem 1.1rem;background:#fff;color:var(--ink);border:2px solid #6d8576;border-radius:.7rem}
 input::placeholder{color:#5d7167}
-.primary{justify-self:start;min-height:3.25rem;padding:.7rem 1.75rem;font-weight:600;background:var(--ball);color:#1d2a10;border:0;border-radius:.6rem}
-.primary:disabled{opacity:.6;cursor:default}
-.text{min-height:2.75rem;padding:.5rem 0;background:none;border:0;color:var(--soft);text-decoration:underline;text-underline-offset:.2em}
+.primary{min-height:3.6rem;padding:.75rem 1.75rem;font-weight:600;background:var(--yellow);color:var(--ink);border:2px solid var(--ink);border-radius:.7rem}
+.primary:active{transform:translateY(2px)}
+.primary:disabled{opacity:.65;cursor:default}
+.text{min-height:2.75rem;padding:.5rem 0;background:none;border:0;text-decoration:underline;text-underline-offset:.2em}
+#card .text{margin-top:.5rem;color:var(--soft)}
 .error{margin:0;color:var(--error);font-weight:600}
-:focus-visible{outline:3px solid var(--ball);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){.track i{transition:none}}
+.error:empty{display:none}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+#card :focus-visible{outline-color:var(--ink);outline-offset:2px}
+
+/* Answers sent: goal */
+.scene{display:block;width:calc(100% + 2.2rem);margin:-1.5rem -1.1rem 1.5rem;border-radius:1rem 1rem 0 0;background:var(--green)}
+.scene .frame{fill:none;stroke:#fff;stroke-width:7;stroke-linejoin:round}
+.scene .mesh{fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:1.3}
+.shot{animation:shot .65s cubic-bezier(.2,.6,.5,1) both}
+.shot image{transform-box:fill-box;transform-origin:center;animation:spin .65s linear both}
+.shout{font:700 78px "Barlow Condensed",sans-serif;fill:var(--yellow);text-anchor:middle;stroke:var(--green);stroke-width:12;paint-order:stroke;stroke-linejoin:round;transform-box:fill-box;transform-origin:center;animation:shout .5s .7s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes shot{from{transform:translate(-150px,150px) scale(2.6)}}
+@keyframes spin{from{rotate:-540deg}}
+@keyframes shout{from{transform:scale(.3);opacity:0}}
+.paper{position:fixed;top:-1.5rem;z-index:1;width:.6rem;height:1rem;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

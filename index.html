@@ -6,26 +6,32 @@
 <title>Football &amp; Travel Survey</title>
 <meta name="description" content="A short survey about football and travel. It takes about 3 minutes and is anonymous unless you choose to leave your email at the end.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b4a32">
+<meta name="theme-color" content="#17683a">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Football &amp; Travel Survey">
 <meta property="og:description" content="A short survey about football and travel. It takes about 3 minutes and is anonymous unless you choose to leave your email at the end.">
 <meta property="og:url" content="https://stadiumapp.github.io/survey/">
 <meta property="og:image" content="https://stadiumapp.github.io/survey/share-en.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b4a32'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ffd84a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="survey.css">
+<link rel="icon" type="image/svg+xml" href="ball.svg">
+<link rel="stylesheet" href="survey.css?v=2">
 </head>
 <body>
+<div class="pitch" aria-hidden="true"></div>
 <header>
   <div class="bar"><button id="back" class="text" type="button" hidden></button><a class="lang" href="tr/" hreflang="tr" lang="tr">Türkçe</a></div>
-  <div class="track" aria-hidden="true"><i></i></div>
+  <div class="track" aria-hidden="true">
+    <svg class="goal" viewBox="0 0 34 44"><path class="net" d="M9 4V42M16 4V42M23 6V42M2 12H27M2 20H29M2 28H31M2 36H32"/><path d="M2 43V3H24L33 43"/></svg>
+    <div class="ball"><img src="ball.svg" alt="" width="34" height="34"></div>
+  </div>
 </header>
 <main>
+  <div id="intro">
   <h1>Football &amp; Travel Survey</h1>
   <p class="intro">A short survey about football and travel. It takes about 3 minutes and is anonymous unless you choose to leave your email at the end.</p>
-  <noscript>Please turn on JavaScript to take the survey.</noscript>
+  </div>
+  <section id="card"><noscript>Please turn on JavaScript to take the survey.</noscript></section>
 </main>
-<script src="survey.js"></script>
+<script src="survey.js?v=2"></script>
 </body>
 </html>
