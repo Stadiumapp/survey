@@ -32,12 +32,12 @@ header,main{width:100%;max-width:40rem;margin:0 auto;padding:0 .75rem}
 
 main{padding-top:1.25rem;padding-bottom:2.5rem}
 h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.12;margin:0;text-wrap:balance}
-h1{font-size:clamp(2.9rem,13vw,4rem);line-height:1}
+h1{font-size:clamp(2rem,10vw,3.6rem);line-height:1}
 h2{font-size:2.15rem}
 h1:focus,h2:focus{outline:none}
-#intro{padding:1.5rem 1.1rem;background:var(--green);border-radius:1rem 1rem 0 0}
+#intro{padding:1.25rem 1.1rem;background:var(--green);border-radius:1rem 1rem 0 0}
 #intro:not([hidden])+#card{border-radius:0 0 1rem 1rem}
-.intro{margin:.75rem 0 0}
+.intro{margin:.6rem 0 0;font-size:1.1rem;line-height:1.4}
 #card{background:#fff;color:var(--ink);border-radius:1rem;padding:1.5rem 1.1rem;box-shadow:0 .5rem 1.75rem #04200f59}
 #card.next{animation:next .4s cubic-bezier(.2,.8,.2,1)}
 #card.prev{animation:prev .4s cubic-bezier(.2,.8,.2,1)}
@@ -53,14 +53,27 @@ button{cursor:pointer;touch-action:manipulation}
 /* a ball rolls in from the right on the chosen answer */
 .option::after{content:"";position:absolute;right:.9rem;top:50%;width:1.75rem;height:1.75rem;margin-top:-.875rem;background:url(ball.svg) center/contain;transform:translateX(3.5rem) rotate(260deg);transition:transform .3s cubic-bezier(.2,.8,.3,1)}
 .option[aria-pressed=true]::after{transform:none}
-/* prize draw: a match ticket with a perforated edge */
-.ticket{position:relative;margin-top:1.1rem;padding:.9rem 1rem .9rem 1.6rem;background:var(--yellow);color:var(--ink);border-radius:.6rem;line-height:1.35}
-.ticket::before{content:"";position:absolute;left:.65rem;top:.5rem;bottom:.5rem;border-left:3px dotted var(--ink);opacity:.45}
-.ticket strong{display:block;font:700 1.75rem/1.1 "Barlow Condensed",Barlow,sans-serif}
-.ticket p{margin:.35rem 0 0}
-.ticket .small{font-size:1rem}
-#intro .ticket{animation:ticket .6s .45s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes ticket{from{transform:translateY(1.5rem) rotate(-4deg);opacity:0}}
+/* prize draw: a gift voucher with a tear-off stub */
+.prize{margin-top:1.1rem}
+.prize strong{display:block;font:700 1.75rem/1.1 "Barlow Condensed",Barlow,sans-serif}
+.prize p{margin:.5rem 0 0;line-height:1.4}
+.prize .small{font-size:1rem}
+.voucher{--w:18rem;--stub:27%;container-type:inline-size;position:relative;display:flex;overflow:hidden;width:100%;max-width:var(--w);aspect-ratio:2.15;margin:.7rem 0 .8rem;color:var(--ink);border-radius:.8rem;
+  background:repeating-radial-gradient(circle at 88% 130%,#0000 0 5px,#a86a0038 5px 6px),repeating-radial-gradient(circle at -5% -40%,#0000 0 5px,#a86a0038 5px 6px),linear-gradient(120deg,#ffe88a,#ffd23c 45%,#f7b91c);
+  /* half-moon notches where the stub tears off */
+  -webkit-mask:radial-gradient(circle at calc(100% - var(--stub)) 0,#0000 .55rem,#000 .58rem) top/100% 51% no-repeat,radial-gradient(circle at calc(100% - var(--stub)) 100%,#0000 .55rem,#000 .58rem) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle at calc(100% - var(--stub)) 0,#0000 .55rem,#000 .58rem) top/100% 51% no-repeat,radial-gradient(circle at calc(100% - var(--stub)) 100%,#0000 .55rem,#000 .58rem) bottom/100% 51% no-repeat}
+.face{flex:1;display:flex;flex-direction:column;justify-content:center;padding-left:7cqw;background:url(ball.svg) right 3cqw top 4cqw/14cqw no-repeat}
+.face b{font:700 34cqw/.86 "Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em}
+.face span{margin-top:2.5cqw;font-weight:600;font-size:5.1cqw;line-height:1.1;white-space:nowrap}
+.stub{flex:none;width:var(--stub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqw;border-left:3px dashed #10231a80}
+.stub i{width:15cqw;height:20cqw;background:linear-gradient(90deg,var(--ink) 0 6%,#0000 0 10%,var(--ink) 0 13%,#0000 0 20%,var(--ink) 0 30%,#0000 0 34%,var(--ink) 0 38%,#0000 0 47%,var(--ink) 0 50%,#0000 0 54%,var(--ink) 0 64%,#0000 0 70%,var(--ink) 0 73%,#0000 0 80%,var(--ink) 0 88%,#0000 0 93%,var(--ink) 0)}
+.stub span{font-weight:600;font-size:3.8cqw;line-height:1.25;text-align:center}
+/* light runs across it now and then */
+.voucher::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 40%,#ffffffb3 50%,#fff0 60%);transform:translateX(-100%);animation:shine 5s 1.2s ease-in-out infinite}
+@keyframes shine{0%{transform:translateX(-100%)}22%,100%{transform:translateX(100%)}}
+#intro .voucher{animation:voucher .7s .4s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes voucher{from{transform:translateY(1.5rem) rotate(-6deg) scale(.9);opacity:0}}
 #tag{padding:.3rem .75rem;background:var(--yellow);color:var(--ink);font-weight:600;line-height:1.3;text-decoration:none;border-radius:.4rem}
 #tag:hover{text-decoration:underline}
 .tick{display:flex;gap:.75rem;align-items:flex-start;padding:.35rem 0;line-height:1.35;cursor:pointer}

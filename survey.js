@@ -13,7 +13,7 @@ const DRAW = {
   closes: Date.parse('2027-02-07T23:59:59Z'), // after this the page stops offering the draw
   // Entry id of the form's optional short-answer question "Email use".
   useEntry: 1063308372,
-  en: { tag: '£50 draw', prize: 'Win a £50 Amazon voucher', how: 'Finish the survey and leave your email to enter the prize draw.',
+  en: { tag: '£50 draw', card: 'Amazon.co.uk gift card', drawn: 'Draw', date: '9 Feb 2027', prize: 'Win a £50 Amazon voucher', how: 'Finish the survey and leave your email to enter the draw.',
     rules: 'One winner. UK residents aged 18+. Closes 7 February 2027.', terms: 'Draw terms',
     title: 'Enter the draw for a £50 Amazon voucher', hint: 'Leave your email to enter. We’ll only use it for what you tick below.',
     enter: 'Enter me in the draw. I live in the UK, I’m 18 or over and I accept the ', termsLink: 'draw terms',
@@ -21,7 +21,7 @@ const DRAW = {
     app: 'Email me when your football travel app is ready to try.', free: 'The last two are optional and don’t affect the draw.',
     needEmail: 'Please type your email.', badEmail: 'That email address doesn’t look right. Please check it.', needTick: 'Tick at least one box, so we know what your email is for.',
     skip: 'Send without my email', entered: 'You’re in the draw!', next: 'We’ll pick the winner at random on 9 February 2027 and email them.' },
-  tr: { tag: '£50 çekiliş', prize: '£50 Amazon hediye kartı kazanın', how: 'Anketi bitirip e-postanızı bırakın, çekilişe katılın.',
+  tr: { tag: '£50 çekiliş', card: 'Amazon.co.uk hediye kartı', drawn: 'Çekiliş', date: '9 Şubat 2027', prize: '£50 Amazon hediye kartı kazanın', how: 'Anketi bitirip e-postanızı bırakın, çekilişe katılın.',
     rules: 'Tek kazanan. Birleşik Krallık’ta yaşayan 18 yaş ve üzeri kişiler. Son gün 7 Şubat 2027.', terms: 'Çekiliş koşulları',
     title: '£50 Amazon hediye kartı çekilişine katılın', hint: 'Katılmak için e-postanızı bırakın. Sadece aşağıda işaretledikleriniz için kullanırız.',
     enter: 'Beni çekilişe ekleyin. Birleşik Krallık’ta yaşıyorum, 18 yaşında ya da daha büyüğüm ve şunları kabul ediyorum: ', termsLink: 'çekiliş koşulları',
@@ -114,8 +114,16 @@ const backBtn = document.getElementById('back');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const termsLink = text => $('a', { href: 'terms/', target: '_blank', textContent: text });
 tag.textContent = T.tag;
-const ticket = $('div', { className: 'ticket' }, $('strong', { textContent: T.prize }), $('p', { textContent: T.how }),
-  $('p', { className: 'small' }, T.rules + ' ', termsLink(T.terms)));
+// A drawn gift card. Amazon is named in plain text only: no logo without their permission.
+function voucher() {
+  const el = $('div', { className: 'voucher' },
+    $('div', { className: 'face' }, $('b', { textContent: '£50' }), $('span', { textContent: T.card })),
+    $('div', { className: 'stub' }, $('i'), $('span', {}, T.drawn, $('br'), T.date)));
+  el.setAttribute('aria-hidden', 'true');
+  return el;
+}
+const ticket = $('div', { className: 'prize' }, $('strong', { textContent: T.prize }), voucher(),
+  $('p', { className: 'small' }, T.how + ' ' + T.rules + ' ', termsLink(T.terms)));
 intro.append(ticket);
 backBtn.textContent = UI.back;
 backBtn.onclick = () => { at--; render('prev'); };
@@ -233,7 +241,7 @@ function celebrate() {
     <text class="shout" x="150" y="140">${UI.goal}</text></svg>`;
   const entered = answers.email?.use?.startsWith('Draw');
   card.append(title);
-  if (entered) card.append($('div', { className: 'ticket' }, $('strong', { textContent: T.entered }), $('p', { textContent: T.next })));
+  if (entered) card.append($('div', { className: 'prize' }, voucher(), $('strong', { textContent: T.entered }), $('p', { textContent: T.next })));
   card.append($('p', { className: 'hint', textContent: UI.done }));
   scrollTo(0, 0);
   title.focus({ preventScroll: true });

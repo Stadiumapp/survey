@@ -11,6 +11,6 @@ Someone who never wanted to watch a local match, or didn't go, skips the questio
 
 ## Prize draw
 
-Dates and wording are in `DRAW` at the top of `survey.js`, and repeated in `terms/`, `tr/terms/`, the meta tags of both `index.html` files and the `share-*-draw.png` images. The page stops offering the draw by itself at the closing time; the meta tags and share images must be changed by hand.
+Dates and wording are in `DRAW` at the top of `survey.js`, and repeated in `terms/`, `tr/terms/`, the meta tags of both `index.html` files and the `share-*-voucher.png` images. The page stops offering the draw by itself at the closing time; the meta tags and share images must be changed by hand.
 
 The form's optional question "Email use" receives any of `Draw`, `Chat` and `App` joined with ` + `. Only rows with `Draw` in it are entries.
