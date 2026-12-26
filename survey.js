@@ -18,7 +18,7 @@ const DRAW = {
     title: 'Enter the draw for a £50 Amazon voucher', hint: 'Leave your email to enter. We’ll only use it for what you tick below.',
     enter: 'Enter me in the draw. I live in the UK, I’m 18 or over and I accept the ', termsLink: 'draw terms',
     chat: 'I’m happy to have a 10-minute chat about my football trips.',
-    app: 'Email me when your football travel app is ready to try.', free: 'The last two are optional and don’t affect the draw.',
+    app: 'Email me when the app is ready to try.', free: 'The last two are optional and don’t affect the draw.',
     needEmail: 'Please type your email.', badEmail: 'That email address doesn’t look right. Please check it.', needTick: 'Tick at least one box, so we know what your email is for.',
     skip: 'Send without my email', entered: 'You’re in the draw!', next: 'We’ll pick the winner at random on 9 February 2027 and email them.' },
   tr: { tag: '£50 çekiliş', card: 'Amazon.co.uk hediye kartı', drawn: 'Çekiliş', date: '9 Şubat 2027', prize: '£50 Amazon hediye kartı kazanın', how: 'Anketi bitirip e-postanızı bırakın, çekilişe katılın.',
@@ -26,7 +26,7 @@ const DRAW = {
     title: '£50 Amazon hediye kartı çekilişine katılın', hint: 'Katılmak için e-postanızı bırakın. Sadece aşağıda işaretledikleriniz için kullanırız.',
     enter: 'Beni çekilişe ekleyin. Birleşik Krallık’ta yaşıyorum, 18 yaşında ya da daha büyüğüm ve şunları kabul ediyorum: ', termsLink: 'çekiliş koşulları',
     chat: 'Futbol seyahatlerim hakkında 10 dakikalık bir sohbete varım.',
-    app: 'Futbol seyahati uygulamanız denemeye hazır olunca bana e-posta gönderin.', free: 'Son ikisi isteğe bağlıdır ve çekilişi etkilemez.',
+    app: 'Uygulama denemeye hazır olunca bana e-posta gönderin.', free: 'Son ikisi isteğe bağlıdır ve çekilişi etkilemez.',
     needEmail: 'Lütfen e-postanızı yazın.', badEmail: 'E-posta adresi doğru görünmüyor. Lütfen kontrol edin.', needTick: 'E-postanızı ne için kullanacağımızı bilmemiz için en az bir kutuyu işaretleyin.',
     skip: 'E-postamı bırakmadan gönder', entered: 'Çekilişe katıldınız!', next: 'Kazananı 9 Şubat 2027’de rastgele seçip e-posta ile haber vereceğiz.' },
 };
@@ -37,11 +37,13 @@ const UI = {
   en: { next: 'Next', back: 'Back', skip: 'Skip', other: 'Other', otherLabel: 'Your answer', send: 'Send answers', sending: 'Sending…',
     needText: 'Please type an answer.', badEmail: 'That email address doesn’t look right. Check it, or leave it empty.',
     failed: 'Your answers weren’t sent. Check your connection and try again.',
-    goal: 'GOAL!', thanks: 'Thank you for taking part!', done: 'Your answers have been sent. You can close this page.' },
+    goal: 'GOAL!', thanks: 'Thank you for taking part!', done: 'Your answers have been sent. You can close this page.',
+    already: 'You’ve already taken part', once: 'Your answers were sent from this device, and it’s one entry per device. Thank you!' },
   tr: { next: 'İleri', back: 'Geri', skip: 'Geç', other: 'Diğer', otherLabel: 'Cevabınız', send: 'Cevapları gönder', sending: 'Gönderiliyor…',
     needText: 'Lütfen bir cevap yazın.', badEmail: 'E-posta adresi doğru görünmüyor. Kontrol edin ya da boş bırakın.',
     failed: 'Cevaplarınız gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.',
-    goal: 'GOL!', thanks: 'Katıldığınız için teşekkürler!', done: 'Cevaplarınız gönderildi. Bu sayfayı kapatabilirsiniz.' },
+    goal: 'GOL!', thanks: 'Katıldığınız için teşekkürler!', done: 'Cevaplarınız gönderildi. Bu sayfayı kapatabilirsiniz.',
+    already: 'Ankete zaten katıldınız', once: 'Cevaplarınız bu cihazdan gönderildi ve her cihazdan bir kez katılabilirsiniz. Teşekkürler!' },
 }[lang];
 
 // options: [value sent to the form, Turkish label]
@@ -74,6 +76,16 @@ const Q = {
 const HINT = { en: 'Think about the last match you watched on a trip.', tr: 'Seyahatte izlediğiniz son maçı düşünün.' }[lang];
 const EMAIL_HINT = { en: 'Leave your email if so. It’s optional, and only used to arrange the chat.', tr: 'Uygunsa e-postanızı bırakın. İsteğe bağlıdır, sadece görüşmeyi ayarlamak için kullanılır.' }[lang];
 const EMAIL_OK = /^[a-z0-9._%+'-]+@([a-z0-9-]+\.)+[a-z]{2,}$/i;
+
+// One entry per device: remembered in this browser, for both languages.
+// It is a light block. Opening the page with ?again clears it, for testing.
+const memory = {
+  key: 'survey-sent',
+  get() { try { return localStorage.getItem(this.key); } catch { return null; } },
+  set(value) { try { localStorage.setItem(this.key, value); } catch { /* storage is off: allow it */ } },
+  clear() { try { localStorage.removeItem(this.key); } catch { /* nothing stored */ } },
+};
+if (new URLSearchParams(location.search).has('again')) memory.clear();
 
 const answers = {}; // id -> { value, other }
 let at = 0;
@@ -197,7 +209,20 @@ function drawForm(saved) {
   return form;
 }
 
+// Shown instead of the survey when this device has already sent it.
+function alreadySent() {
+  backBtn.hidden = tag.hidden = intro.hidden = true;
+  const title = $('h1', { textContent: UI.already, tabIndex: -1 });
+  title.style.fontSize = '2.6rem';
+  card.replaceChildren(title, $('p', { className: 'hint', textContent: UI.once }));
+  if (memory.get().startsWith('Draw') && Date.now() < DRAW.closes)
+    card.append($('div', { className: 'prize' }, voucher(), $('strong', { textContent: T.entered }), $('p', { textContent: T.next })));
+  moveBall(1);
+  scrollTo(0, 0);
+}
+
 async function send(button, error) {
+  if (memory.get()) return alreadySent(); // sent from another tab meanwhile
   button.disabled = true;
   button.textContent = UI.sending;
   try {
@@ -211,8 +236,8 @@ async function send(button, error) {
     if (skip) skip.hidden = false;
     return;
   }
+  memory.set(answers.email?.use || 'Sent');
   backBtn.hidden = true;
-  document.querySelector('.lang').hidden = true;
   tag.hidden = true;
   intro.hidden = true;
   moveBall(1);
@@ -336,4 +361,4 @@ function render(move) {
     title.focus({ preventScroll: true });
   }
 }
-render();
+if (memory.get()) alreadySent(); else render();
