@@ -7,6 +7,32 @@ const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScqGQQNbB5Rkv0N7ngOa4rutd
 const BALL = new URL('ball.svg', document.currentScript.src).href;
 const lang = document.documentElement.lang === 'tr' ? 'tr' : 'en';
 
+// Prize draw. If anything here changes, change terms/, tr/terms/, the meta tags
+// in both index.html files and the share images too.
+const DRAW = {
+  closes: Date.parse('2027-02-07T23:59:59Z'), // after this the page stops offering the draw
+  // Entry id of the form's optional short-answer question "Email use".
+  useEntry: 1063308372,
+  en: { tag: '£50 draw', prize: 'Win a £50 Amazon voucher', how: 'Finish the survey and leave your email to enter the prize draw.',
+    rules: 'One winner. UK residents aged 18+. Closes 7 February 2027.', terms: 'Draw terms',
+    title: 'Enter the draw for a £50 Amazon voucher', hint: 'Leave your email to enter. We’ll only use it for what you tick below.',
+    enter: 'Enter me in the draw. I live in the UK, I’m 18 or over and I accept the ', termsLink: 'draw terms',
+    chat: 'I’m happy to have a 10-minute chat about my football trips.',
+    app: 'Email me when your football travel app is ready to try.', free: 'The last two are optional and don’t affect the draw.',
+    needEmail: 'Please type your email.', badEmail: 'That email address doesn’t look right. Please check it.', needTick: 'Tick at least one box, so we know what your email is for.',
+    skip: 'Send without my email', entered: 'You’re in the draw!', next: 'We’ll pick the winner at random on 9 February 2027 and email them.' },
+  tr: { tag: '£50 çekiliş', prize: '£50 Amazon hediye kartı kazanın', how: 'Anketi bitirip e-postanızı bırakın, çekilişe katılın.',
+    rules: 'Tek kazanan. Birleşik Krallık’ta yaşayan 18 yaş ve üzeri kişiler. Son gün 7 Şubat 2027.', terms: 'Çekiliş koşulları',
+    title: '£50 Amazon hediye kartı çekilişine katılın', hint: 'Katılmak için e-postanızı bırakın. Sadece aşağıda işaretledikleriniz için kullanırız.',
+    enter: 'Beni çekilişe ekleyin. Birleşik Krallık’ta yaşıyorum, 18 yaşında ya da daha büyüğüm ve şunları kabul ediyorum: ', termsLink: 'çekiliş koşulları',
+    chat: 'Futbol seyahatlerim hakkında 10 dakikalık bir sohbete varım.',
+    app: 'Futbol seyahati uygulamanız denemeye hazır olunca bana e-posta gönderin.', free: 'Son ikisi isteğe bağlıdır ve çekilişi etkilemez.',
+    needEmail: 'Lütfen e-postanızı yazın.', badEmail: 'E-posta adresi doğru görünmüyor. Lütfen kontrol edin.', needTick: 'E-postanızı ne için kullanacağımızı bilmemiz için en az bir kutuyu işaretleyin.',
+    skip: 'E-postamı bırakmadan gönder', entered: 'Çekilişe katıldınız!', next: 'Kazananı 9 Şubat 2027’de rastgele seçip e-posta ile haber vereceğiz.' },
+};
+const T = DRAW[lang];
+const drawOn = () => Date.now() < DRAW.closes && answers.age?.value !== 'Under 18';
+
 const UI = {
   en: { next: 'Next', back: 'Back', skip: 'Skip', other: 'Other', otherLabel: 'Your answer', send: 'Send answers', sending: 'Sending…',
     needText: 'Please type an answer.', badEmail: 'That email address doesn’t look right. Check it, or leave it empty.',
@@ -70,6 +96,7 @@ function payload() {
     const key = 'entry.' + Q[id].entry;
     data.set(key, a.other ? '__other_option__' : a.value);
     if (a.other) data.set(key + '.other_option_response', a.value);
+    if (a.use && DRAW.useEntry) data.set('entry.' + DRAW.useEntry, a.use);
   }
   return data;
 }
@@ -81,9 +108,15 @@ const $ = (tag, props = {}, ...kids) => {
 };
 const card = document.getElementById('card');
 const intro = document.getElementById('intro');
+const tag = document.getElementById('tag');
 const ball = document.querySelector('.ball');
 const backBtn = document.getElementById('back');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const termsLink = text => $('a', { href: 'terms/', target: '_blank', textContent: text });
+tag.textContent = T.tag;
+const ticket = $('div', { className: 'ticket' }, $('strong', { textContent: T.prize }), $('p', { textContent: T.how }),
+  $('p', { className: 'small' }, T.rules + ' ', termsLink(T.terms)));
+intro.append(ticket);
 backBtn.textContent = UI.back;
 backBtn.onclick = () => { at--; render('prev'); };
 
@@ -123,6 +156,39 @@ function textForm(id, { label, button, check, value = '', type = 'text', placeho
   return form;
 }
 
+// Last step while the draw is open: one email, separate permissions.
+function drawForm(saved) {
+  const input = $('input', { type: 'email', value: saved?.value || '', placeholder: 'name@example.com', maxLength: 150, autocomplete: 'email' });
+  input.setAttribute('aria-label', lang === 'tr' ? 'E-posta' : 'Email');
+  const tick = (on, ...text) => {
+    const box = $('input', { type: 'checkbox', checked: !!on });
+    return { box, row: $('label', { className: 'tick' }, box, $('span', {}, ...text)) };
+  };
+  const enter = tick(saved?.use?.includes('Draw'), T.enter, termsLink(T.termsLink), '.');
+  const chat = tick(saved?.use?.includes('Chat'), T.chat);
+  const app = tick(saved?.use?.includes('App'), T.app);
+  const error = $('p', { className: 'error', role: 'alert' });
+  const submit = $('button', { className: 'primary', textContent: UI.send });
+  const skip = $('button', { type: 'button', className: 'text', textContent: T.skip });
+  const form = $('form', { noValidate: true }, input, enter.row, chat.row, app.row, $('p', { className: 'hint', textContent: T.free }), error, submit, skip);
+  form.onsubmit = e => {
+    e.preventDefault();
+    const value = input.value.trim();
+    const use = [enter.box.checked && 'Draw', chat.box.checked && 'Chat', app.box.checked && 'App'].filter(Boolean).join(' + ');
+    error.textContent = !value ? T.needEmail : !EMAIL_OK.test(value) ? T.badEmail : !use ? T.needTick : '';
+    if (error.textContent) return (value && EMAIL_OK.test(value) ? enter.box : input).focus();
+    answers.email = { value, use };
+    skip.hidden = true;
+    send(submit, error);
+  };
+  skip.onclick = () => {
+    delete answers.email;
+    skip.hidden = true;
+    send(submit, error);
+  };
+  return form;
+}
+
 async function send(button, error) {
   button.disabled = true;
   button.textContent = UI.sending;
@@ -133,10 +199,13 @@ async function send(button, error) {
     button.disabled = false;
     button.textContent = UI.send;
     error.textContent = UI.failed;
+    const skip = button.parentNode.querySelector('.text');
+    if (skip) skip.hidden = false;
     return;
   }
   backBtn.hidden = true;
   document.querySelector('.lang').hidden = true;
+  tag.hidden = true;
   intro.hidden = true;
   moveBall(1);
   celebrate();
@@ -162,7 +231,10 @@ function celebrate() {
     <path class="mesh" d="${mesh(calm ? 6 : 0)}"/><path class="frame" d="M36 176V24H284V176"/><path d="M0 176H320" stroke="#fff" stroke-width="3"/>
     <g class="shot" style="transform-origin:${HIT.x}px ${HIT.y}px"><image href="${BALL}" x="${HIT.x - 19}" y="${HIT.y - 19}" width="38" height="38"/></g>
     <text class="shout" x="150" y="140">${UI.goal}</text></svg>`;
-  card.append(title, $('p', { className: 'hint', textContent: UI.done }));
+  const entered = answers.email?.use?.startsWith('Draw');
+  card.append(title);
+  if (entered) card.append($('div', { className: 'ticket' }, $('strong', { textContent: T.entered }), $('p', { textContent: T.next })));
+  card.append($('p', { className: 'hint', textContent: UI.done }));
   scrollTo(0, 0);
   title.focus({ preventScroll: true });
   if (calm) return;
@@ -191,14 +263,18 @@ function render(move) {
   // word joiners keep "10-minute" on one line
   const title = $('h2', { textContent: q[lang].replace('-', '\u2060-\u2060'), tabIndex: -1 });
   const parts = [title];
+  const draw = drawOn();
   if (q.hint) parts.push($('p', { className: 'hint', textContent: HINT }));
 
-  if (q.type === 'email') {
+  if (q.type === 'email' && draw) {
+    title.textContent = T.title;
+    parts.push($('p', { className: 'hint', textContent: T.hint }), drawForm(saved));
+  } else if (q.type === 'email') {
     parts.push($('p', { className: 'hint', textContent: EMAIL_HINT }));
     const form = textForm(id, { label: lang === 'tr' ? 'E-posta' : 'Email', type: 'email', placeholder: 'name@example.com', button: UI.send, value: saved?.value,
       check: t => t && !EMAIL_OK.test(t) && UI.badEmail });
     form.done = (text, button, error) => {
-      if (text) answers[id] = { value: text }; else delete answers[id];
+      if (text) answers[id] = { value: text, use: 'Chat' }; else delete answers[id];
       send(button, error);
     };
     parts.push(form);
@@ -242,6 +318,8 @@ function render(move) {
   card.replaceChildren(...parts);
   intro.hidden = at > 0;
   backBtn.hidden = at === 0;
+  tag.hidden = !draw || at === 0; // the first screen has the full ticket
+  ticket.hidden = !draw;
   moveBall(at / ids.length);
   play(ball, move ? 'kick' : 'drop');
   if (move) {
