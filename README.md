@@ -1,11 +1,15 @@
 # Football & Travel Survey
 
-- English: https://stadiumapp.github.io/survey/
-- Türkçe: https://stadiumapp.github.io/survey/tr/
+- English: https://stadiumapp.github.io/survey/fans/
+- Türkçe: https://stadiumapp.github.io/survey/fans/tr/
 
-A static page. Answers are sent to the existing Google Form, so they arrive in the same private response sheet; nothing is stored here.
+The survey is in `fans/`. The old addresses (https://stadiumapp.github.io/survey/ and its `tr/` and `terms/` pages) send people there.
 
-Someone who never wanted to watch a local match, or didn't go, skips the questions about the match.
+A static page. Answers go to a Google Form; nothing is stored here.
+
+This is the second version: Aziz's list of 27 Dec 2026 less his questions 9, 14, 17 and 18, so 14 questions, at most 12 per person. `path()` in `fans/survey.js` decides who sees what. Under 18s stop after question 1 and nothing is sent. Only people in the UK are offered the draw.
+
+The form was made on 31 Dec 2026 by a script that copied its text from `survey.js`. Its address and entry numbers are `FORM` and `ENTRY` at the top of that file. The first version used an older form, whose answers stay in their own sheet tab.
 
 **Don't change questions, options or sections in the Google Form without changing `survey.js` too.** Google drops answers that don't match the form, and this page can't detect it.
 
