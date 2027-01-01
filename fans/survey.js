@@ -18,24 +18,22 @@ const lang = document.documentElement.lang === 'tr' ? 'tr' : 'en';
 // in both index.html files and the share images too.
 const DRAW = {
   closes: Date.parse('2027-02-07T23:59:59Z'), // after this the page stops offering the draw
-  en: { tag: '£50 draw', card: 'Amazon.co.uk gift card', drawn: 'Draw', date: '9 Feb 2027', prize: 'Win a £50 Amazon voucher', how: 'Finish the survey and leave your email to enter the draw.',
+  en: { tag: '£50 draw', card: 'Amazon.co.uk gift card', drawn: 'Draw', date: '9 Feb 2027', prize: 'Win a £50 Amazon voucher', how: 'Finish the survey and leave your email to enter.',
     rules: 'One winner. UK residents aged 18+. Closes 7 February 2027.', terms: 'Draw terms',
-    title: 'Enter the draw for a £50 Amazon voucher', hint: 'Leave your email to enter. We’ll only use it for what you tick below.',
+    title: 'Enter the draw for a £50 Amazon voucher', hint: 'Last step. Tick what you’d like, or just press send.',
     enter: 'Enter me in the draw. I live in the UK, I’m 18 or over and I accept the ', termsLink: 'draw terms',
     chat: 'I’m happy to have a 10-minute chat about my football trips.',
     app: 'Email me when the app is ready to try.', free: 'The last two are optional and don’t affect the draw.',
-    needEmail: 'Please type your email.', badEmail: 'That email address doesn’t look right. Please check it.', stayTitle: 'Would you like to hear from us?', stayHint: 'Leave your email if so. We’ll only use it for what you tick below.', stayFree: 'Both are optional.',
-    needTick: 'Tick at least one box, so we know what your email is for.',
-    skip: 'Send without my email', entered: 'You’re in the draw!', next: 'We’ll pick the winner at random on 9 February 2027 and email them.' },
+    needEmail: 'Please type your email.', badEmail: 'That email address doesn’t look right. Please check it.', stayTitle: 'Want to help shape the app?',
+    email: 'Your email', emailUse: 'We’ll only use it for what you ticked.', sendIn: 'Send and enter the draw', sendOut: 'Send without entering the draw', entered: 'You’re in the draw!', next: 'We’ll pick the winner at random on 9 February 2027 and email them.' },
   tr: { tag: '£50 çekiliş', card: 'Amazon.co.uk hediye kartı', drawn: 'Çekiliş', date: '9 Şubat 2027', prize: '£50 Amazon hediye kartı kazanın', how: 'Anketi bitirip e-postanızı bırakın, çekilişe katılın.',
     rules: 'Tek kazanan. Birleşik Krallık’ta yaşayan 18 yaş ve üzeri kişiler. Son gün 7 Şubat 2027.', terms: 'Çekiliş koşulları',
-    title: '£50 Amazon hediye kartı çekilişine katılın', hint: 'Katılmak için e-postanızı bırakın. Sadece aşağıda işaretledikleriniz için kullanırız.',
+    title: '£50 Amazon hediye kartı çekilişine katılın', hint: 'Son adım. İstediklerinizi işaretleyin ya da doğrudan gönderin.',
     enter: 'Beni çekilişe ekleyin. Birleşik Krallık’ta yaşıyorum, 18 yaşında ya da daha büyüğüm ve şunları kabul ediyorum: ', termsLink: 'çekiliş koşulları',
     chat: 'Futbol seyahatlerim hakkında 10 dakikalık bir sohbete varım.',
     app: 'Uygulama denemeye hazır olunca bana e-posta gönderin.', free: 'Son ikisi isteğe bağlıdır ve çekilişi etkilemez.',
-    needEmail: 'Lütfen e-postanızı yazın.', badEmail: 'E-posta adresi doğru görünmüyor. Lütfen kontrol edin.', stayTitle: 'Sizinle iletişime geçmemizi ister misiniz?', stayHint: 'İsterseniz e-postanızı bırakın. Sadece aşağıda işaretledikleriniz için kullanırız.', stayFree: 'İkisi de isteğe bağlıdır.',
-    needTick: 'E-postanızı ne için kullanacağımızı bilmemiz için en az bir kutuyu işaretleyin.',
-    skip: 'E-postamı bırakmadan gönder', entered: 'Çekilişe katıldınız!', next: 'Kazananı 9 Şubat 2027’de rastgele seçip e-posta ile haber vereceğiz.' },
+    needEmail: 'Lütfen e-postanızı yazın.', badEmail: 'E-posta adresi doğru görünmüyor. Lütfen kontrol edin.', stayTitle: 'Uygulamanın gelişmesine katkı vermek ister misiniz?',
+    email: 'E-postanız', emailUse: 'Sadece işaretledikleriniz için kullanırız.', sendIn: 'Gönder ve çekilişe katıl', sendOut: 'Çekilişe katılmadan gönder', entered: 'Çekilişe katıldınız!', next: 'Kazananı 9 Şubat 2027’de rastgele seçip e-posta ile haber vereceğiz.' },
 };
 const T = DRAW[lang];
 // Offered until it closes, and only to adults in the UK once we know those answers.
@@ -60,9 +58,9 @@ const UI = {
 // en / tr: the question, or [if they travelled for a match, if they saw one on another trip].
 // {app} becomes the name of the app they chose.
 const Q = {
-  age: { en: 'How old are you?', tr: 'Kaç yaşındasınız?',
+  age: { two: true, en: 'How old are you?', tr: 'Kaç yaşındasınız?',
     options: [['Under 18', '18 yaşından küçük'], ['18–24'], ['25–34'], ['35–44'], ['45–54'], ['55+']] },
-  country: { other: true, en: 'Which country do you live in?', tr: 'Hangi ülkede yaşıyorsunuz?',
+  country: { two: true, flags: true, other: true, en: 'Which country do you live in?', tr: 'Hangi ülkede yaşıyorsunuz?',
     options: [['UK', 'Birleşik Krallık'], ['Ireland', 'İrlanda'], ['Germany', 'Almanya'], ['Spain', 'İspanya'], ['Italy', 'İtalya'], ['France', 'Fransa'], ['Netherlands', 'Hollanda'], ['Türkiye']] },
   matches: { en: 'How many football matches did you go to in the last 12 months?', tr: 'Son 12 ayda kaç futbol maçına gittiniz?',
     options: [['None', 'Hiç'], ['1–2'], ['3–10'], ['11–30'], ['More than 30', '30’dan fazla']] },
@@ -88,6 +86,18 @@ const Q = {
   missing: { type: 'text', optional: true, en: 'What is {app} missing?', tr: '{app} uygulamasında eksik olan nedir?' },
   email: { type: 'email' },
   under: { type: 'end' }, // under 18: the survey stops
+};
+// Drawn, because Windows doesn't show flag emoji.
+const bands = (up, ...colours) => colours.map((c, i) => `<path fill="${c}" d="${up ? `M${i * 10} 0h10v20h-10z` : `M0 ${i * 20 / 3}h30v${20 / 3}H0z`}"/>`).join('');
+const FLAGS = {
+  UK: '<path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l30 20M30 0L0 20"/><path stroke="#c8102e" stroke-width="1.6" d="M0 0l30 20M30 0L0 20"/><path stroke="#fff" stroke-width="6.6" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="4" d="M15 0v20M0 10h30"/>',
+  Ireland: bands(true, '#169b62', '#fff', '#ff883e'),
+  Germany: bands(false, '#000', '#d00', '#ffce00'),
+  Spain: '<path fill="#aa151b" d="M0 0h30v20H0z"/><path fill="#f1bf00" d="M0 5h30v10H0z"/>',
+  Italy: bands(true, '#008c45', '#fff', '#cd212a'),
+  France: bands(true, '#000091', '#fff', '#e1000f'),
+  Netherlands: bands(false, '#ae1c28', '#fff', '#21468b'),
+  Türkiye: '<path fill="#e30a17" d="M0 0h30v20H0z"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.3" cy="10" r="4" fill="#e30a17"/><path fill="#fff" d="M15.3 10l4.5 1.5-2.8-3.9v4.8l2.8-3.9z"/>',
 };
 const MANY_HINT = { en: 'Choose all that apply.', tr: 'Uygun olanların hepsini seçin.' }[lang];
 const EMAIL_OK = /^[a-z0-9._%+'-]+@([a-z0-9-]+\.)+[a-z]{2,}$/i;
@@ -220,31 +230,35 @@ function textForm(id, { label, button, check, value = '', placeholder = '', long
 // Last step: one email, separate permissions. The draw tick shows only while the draw is on offer.
 function emailForm(saved, draw) {
   const input = $('input', { type: 'email', value: saved?.value || '', placeholder: 'name@example.com', maxLength: 150, autocomplete: 'email' });
-  input.setAttribute('aria-label', lang === 'tr' ? 'E-posta' : 'Email');
-  const tick = (on, ...text) => {
-    const box = $('input', { type: 'checkbox', checked: !!on });
-    return { box, row: $('label', { className: 'tick' }, box, $('span', {}, ...text)) };
+  const tick = (use, ...text) => {
+    const box = $('input', { type: 'checkbox', checked: !!saved?.use?.includes(use), onchange: update });
+    return { use, box, row: $('label', { className: 'tick' }, box, $('span', {}, ...text)) };
   };
-  const enter = tick(saved?.use?.includes('Draw'), T.enter, termsLink(T.termsLink), '.');
-  const chat = tick(saved?.use?.includes('Chat'), T.chat);
-  const app = tick(saved?.use?.includes('App'), T.app);
+  const ticks = [
+    ...(draw ? [tick('Draw', T.enter, termsLink(T.termsLink), '.')] : []),
+    tick('Chat', T.chat),
+    tick('App', T.app),
+  ];
+  const field = $('label', { className: 'field' }, $('b', { textContent: T.email }), input, $('span', { className: 'hint', textContent: T.emailUse }));
   const error = $('p', { className: 'error', role: 'alert' });
-  const submit = $('button', { className: 'primary', textContent: UI.send });
-  const skip = $('button', { type: 'button', className: 'text', textContent: T.skip });
-  const form = $('form', { noValidate: true }, input, ...(draw ? [enter.row] : []), chat.row, app.row, $('p', { className: 'hint', textContent: draw ? T.free : T.stayFree }), error, submit, skip);
+  const submit = $('button', { className: 'primary' });
+  const form = $('form', { noValidate: true }, ...ticks.map(t => t.row));
+  if (draw) form.append($('p', { className: 'hint', textContent: T.free }));
+  form.append(field, error, submit);
+  const use = () => ticks.filter(t => t.box.checked).map(t => t.use).join(' + ');
+  // The email box appears once there is something to use it for; the button says what it will do.
+  function update() {
+    field.hidden = !use();
+    error.textContent = '';
+    submit.textContent = !draw ? UI.send : ticks[0].box.checked ? T.sendIn : T.sendOut;
+  }
+  update();
   form.onsubmit = e => {
     e.preventDefault();
     const value = input.value.trim();
-    const use = [draw && enter.box.checked && 'Draw', chat.box.checked && 'Chat', app.box.checked && 'App'].filter(Boolean).join(' + ');
-    error.textContent = !value ? T.needEmail : !EMAIL_OK.test(value) ? T.badEmail : !use ? T.needTick : '';
-    if (error.textContent) return (value && EMAIL_OK.test(value) ? (draw ? enter : chat).box : input).focus();
-    answers.email = { value, use };
-    skip.hidden = true;
-    send(submit, error);
-  };
-  skip.onclick = () => {
-    delete answers.email;
-    skip.hidden = true;
+    error.textContent = !use() ? '' : !value ? T.needEmail : !EMAIL_OK.test(value) ? T.badEmail : '';
+    if (error.textContent) return input.focus();
+    if (use()) answers.email = { value, use: use() }; else delete answers.email;
     send(submit, error);
   };
   return form;
@@ -264,6 +278,7 @@ function alreadySent() {
 
 async function send(button, error) {
   if (memory.get()) return alreadySent(); // sent from another tab meanwhile
+  const label = button.textContent;
   button.disabled = true;
   button.textContent = UI.sending;
   try {
@@ -271,10 +286,8 @@ async function send(button, error) {
     if (FORM) await fetch(FORM, { method: 'POST', mode: 'no-cors', body: payload() });
   } catch {
     button.disabled = false;
-    button.textContent = UI.send;
+    button.textContent = label;
     error.textContent = UI.failed;
-    const skip = button.parentNode.querySelector('.text');
-    if (skip) skip.hidden = false;
     return;
   }
   memory.set(answers.email?.use || 'Sent');
@@ -334,7 +347,6 @@ function celebrate() {
 
 function render(move) {
   const ids = path(), id = ids[at], q = Q[id], saved = answers[id];
-  // word joiners keep "10-minute" on one line
   // word joiners keep "kick-off" and the like on one line
   const title = $('h2', { textContent: Q[id][lang] ? wording(id).replaceAll('-', '\u2060-\u2060') : '', tabIndex: -1 });
   const parts = [title];
@@ -347,7 +359,7 @@ function render(move) {
     parts.push($('p', { className: 'hint', textContent: UI.under }));
   } else if (q.type === 'email') {
     title.textContent = draw ? T.title : T.stayTitle;
-    parts.push($('p', { className: 'hint', textContent: draw ? T.hint : T.stayHint }), emailForm(saved, draw));
+    parts.push($('p', { className: 'hint', textContent: T.hint }), emailForm(saved, draw));
   } else if (q.type === 'text') {
     const form = textForm(id, { label: wording(id), button: UI.next, value: saved?.value, long: true, check: t => !t && UI.needText });
     form.done = text => save(id, { value: text });
@@ -378,10 +390,14 @@ function render(move) {
       if (on) input.focus();
     });
     form.done = text => save(id, { values: q.options.map(o => o[0]).filter(v => chosen.has(v)), other: other ? text : '' });
-    parts.push(list, form);
+    // The list sits inside the form, so that Next can stay in view while it scrolls.
+    form.className = 'many';
+    form.prepend(list);
+    form.append($('div', { className: 'stick' }, form.querySelector('.error'), form.querySelector('.primary')));
+    parts.push(form);
   } else {
     let picked = false;
-    const list = $('div', { className: 'options' });
+    const list = $('div', { className: q.two ? 'options two' : 'options' });
     const press = b => list.querySelectorAll('.option').forEach(o => o.setAttribute('aria-pressed', o === b));
     const option = (label, pressed, onclick) => {
       const b = $('button', { type: 'button', className: 'option', textContent: label, onclick });
@@ -389,13 +405,15 @@ function render(move) {
       list.append(b);
       return b;
     };
-    for (const [value, tr] of q.options)
-      option(lang === 'tr' && tr || value, saved?.value === value && !saved.other, e => {
+    for (const [value, tr] of q.options) {
+      const b = option(lang === 'tr' && tr || value, saved?.value === value && !saved.other, e => {
         if (picked || e.detail > 1) return; // a double click must not answer the next question too
         picked = true;
         press(e.currentTarget);
         setTimeout(() => save(id, { value }), calm ? 0 : 320); // let the ball roll in
       });
+      if (q.flags) b.insertAdjacentHTML('afterbegin', `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${FLAGS[value]}</svg>`);
+    }
     parts.push(list);
     if (q.other) {
       const form = textForm(id, { label: UI.otherLabel, placeholder: UI.otherLabel, button: UI.next, value: saved?.other ? saved.value : '', check: t => !t && UI.needText });
